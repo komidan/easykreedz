@@ -342,6 +342,11 @@ stage_files() {
         [[ -e "$folder" ]] && cp -r --parents "$folder" "$stage/"
     done
 
+    # Include the custom GoldSrc game descriptor (liblist.gam)
+    if [[ -f "$ROOT_DIR/liblist.gam" ]]; then
+        cp -f "$ROOT_DIR/liblist.gam" "$stage/"
+    fi
+
     # Source is opt-in.
     rm -rf "$stage/addons/amxmodx/scripting"
     if [[ $WITH_SOURCE -eq 1 && -d "addons/amxmodx/scripting" ]]; then
