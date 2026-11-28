@@ -1,0 +1,18 @@
+game "EasyKreedz (CS-1.6)"
+url_info "https://github.com/komidan/easykreedz"
+url_dl "https://github.com/komidan/easykreedz/releases"
+version "0.6.10-alpha"
+
+size "1337"
+svonly "0"
+secure "1"
+type "multiplayer_only"
+cldll "1"
+hlversion "0.6.10-alpha"
+nomodels "1"
+nohimodel "1"
+mpentity "info_player_start"
+gamedll "addons\metamod\dlls\metamod.dll"
+gamedll_linux "addons/metamod/dlls/metamod.so"
+
+trainmap "tr_1"
