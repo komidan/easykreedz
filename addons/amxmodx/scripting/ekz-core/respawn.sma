@@ -21,7 +21,7 @@
 
 stock PluginInit_Respawn()
 {
-    register_concmd("kill", "cmd_KillPlayer");
+    register_forward(FM_ClientKill, "OnClientKill");
     register_clcmd("say /kill", "cmd_KillPlayer");
 
     RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
@@ -31,6 +31,16 @@ stock ClientDisconnected_Respawn(id)
 {
     remove_task(id + TASK_PLAYER_RECOVER);
     remove_task(id + TASK_DEATH_MESSAGE);
+}
+
+public OnClientKill(id)
+{
+    if (!is_user_alive(id))
+        return FMRES_IGNORED;
+
+    PlayerKill(id);
+
+    return FMRES_SUPERCEDE;
 }
 
 public cmd_KillPlayer(id)
