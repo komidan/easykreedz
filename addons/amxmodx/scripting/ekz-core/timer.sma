@@ -11,7 +11,7 @@
 #include <ekz-api/globals>
 #include <ekz-api/messages>
 #include <ekz-api/player>
-#include <ekz-api/time>
+#include <ekz-api/datetime>
 
 #include <ekz-core/timer_const>
 
