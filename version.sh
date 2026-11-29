@@ -29,7 +29,7 @@ sed -i -E \
     "${FILES[0]}"
 
 sed -i -E \
-    "s/(version \")[^\"]+/\1${NEW_VERSION}/" \
+    "s/^(version \")[^\"]+/\1${NEW_VERSION}/" \
     "${FILES[1]}"
 
 echo "[GOOD] Project version updated to $NEW_VERSION"
