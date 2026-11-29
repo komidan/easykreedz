@@ -23,6 +23,8 @@
 #include <ekz-api/player>
 #include <ekz-api/version>
 
+#include <ekz-core/timer>
+
 #pragma semicolon 1
 
 #define PLUGIN_NAME   "EKZ-Hook"
@@ -158,6 +160,9 @@ stock HookOn(id)
         return;
     if (g_bIsHooked[id])
         return;
+
+    if (TimerIsRunning(id))
+        TimerFlags(id, TIMER_FLAG_HOOK);
 
     new Float:origin[3];
     new Float:view[3];

@@ -10,7 +10,10 @@
 
 #include <ekz-api/globals>
 #include <ekz-api/messages>
+#include <ekz-api/player>
 #include <ekz-api/time>
+
+#include <ekz-core/timer_const>
 
 enum TimerState {
     TIMER_INACTIVE,
@@ -42,6 +45,16 @@ new TimerState:g_eTimerState[MAXPLAYERS];
 new g_iStartTimerId;
 new g_iEndTimerId;
 
+// Contains player's run flags, check `ekz-core/timer_const.inc`
+new g_iTimerFlags[MAXPLAYERS];
+
+stock PluginNatives_Timer()
+{
+    register_native("TimerFlags", "native_TimerFlags");
+    register_native("TimerIsVoid", "native_TimerIsVoid");
+    register_native("TimerIsRunning", "native_TimerIsRunning");
+}
+
 stock PluginInit_Timer()
 {
     register_clcmd("say /cancel", "cmd_TimerCancel");
@@ -71,6 +84,50 @@ public cmd_TimerCancel(id)
     TimerCancel(id);
 
     return PLUGIN_HANDLED;
+}
+
+public native_TimerFlags(pid, argc)
+{
+    new id = get_param(1);
+    new flags = get_param(2);
+
+    TimerFlags(id, flags);
+}
+
+stock TimerFlags(id, flags)
+{
+    if (!ekz_player_is_indexed(id))
+        return;
+
+    g_iTimerFlags[id] |= flags;
+}
+
+public native_TimerIsVoid(pid, argc)
+{
+    new id = get_param(1);
+    return TimerIsVoid(id);
+}
+
+stock bool:TimerIsVoid(id)
+{
+    if (!ekz_player_is_indexed(id))
+        return false;
+
+    return (g_iTimerFlags[id] & TIMER_ILLEGAL_FLAGS) != 0;
+}
+
+public native_TimerIsRunning(pid, argc)
+{
+    new id = get_param(1);
+    return TimerIsRunning(id);
+}
+
+stock TimerIsRunning(id)
+{
+    if (!ekz_player_is_indexed(id))
+        return false;
+
+    return (g_eTimerState[id] == TIMER_ACTIVE);
 }
 
 stock TimerType:GetTimerNameType(const name[])
@@ -169,12 +226,12 @@ stock TimerEnd(id)
     ekz_format_gametime(GetElapsed(id), time, charsmax(time));
 
 #if defined SERVER
-    ekz_send_chat_all("Player ^4%s ^1finished ^4%s ^1in ^5%s^1",
-        name, mapname, time
+    ekz_send_chat_all("Player ^4%s ^1finished ^4%s ^1in ^5%s^1 (%b)",
+        name, mapname, time, g_iTimerFlags[id]
     );
 #else
-    ekz_send_chat(id, "Player ^4%s ^1finished ^4%s ^1in ^5%s^1",
-        name, mapname, time
+    ekz_send_chat(id, "Player ^4%s ^1finished ^4%s ^1in ^5%s^1 (%b)",
+        name, mapname, time, g_iTimerFlags[id]
     );
 #endif
 

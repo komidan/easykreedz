@@ -35,6 +35,11 @@
 #include "ekz-core/timer.sma"
 #include "ekz-core/utilities.sma"
 
+public plugin_natives()
+{
+    PluginNatives_Timer();
+}
+
 public plugin_init()
 {
     // Initializing things from the API comes first.

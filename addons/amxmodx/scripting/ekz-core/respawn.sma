@@ -12,6 +12,8 @@
 
 #include <ekz-api/hud>
 
+#include <ekz-core/timer_const>
+
 #pragma semicolon 1
 
 // These are added to the player id to make sure there are no conflicts with
@@ -60,6 +62,8 @@ stock PlayerKill(id)
 
     remove_task(id + TASK_PLAYER_RECOVER);
     remove_task(id + TASK_DEATH_MESSAGE);
+
+    TimerFlags(id, TIMER_FLAG_DIED);
 
     set_task(0.1, "TaskSendDeathMessage", id + TASK_DEATH_MESSAGE);
 
