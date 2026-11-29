@@ -39,8 +39,13 @@ To use this you need at least:
 > If you already have KZ-Rush lan pack installed, you should already have
 > AMX Mod X and MetaMod. You can skip to **step 2**.
 
-1. Follow this guide to install AMX Mod X and MetaMod [manually](https://wiki.alliedmods.net/Installing_AMX_Mod_X_Manually) or use the [full-installer](https://www.amxmodx.org/downloads.php) if you're on Windows.
-1. Download the lastest EasyKreedz release zip from [here](https://github.com/komidan/easykreedz/releases/latest) and extract it somewhere.
+1. Follow this guide to install AMX Mod X and MetaMod
+  [manually](https://wiki.alliedmods.net/Installing_AMX_Mod_X_Manually) or use the
+  [full-installer](https://www.amxmodx.org/downloads.php) if you're on Windows
+  (no idea if Wine works).
+1. Download the lastest EasyKreedz release zip from
+  [here](https://github.com/komidan/easykreedz/releases/latest) and extract it
+  somewhere.
 1. Navigate to your `cstrike` folder:
     - Windows: `C:/Program Files/Steam/steamapps/common/Half-Life/cstrike`
     - Linux: `$HOME/.local/share/Steam/steamapps/common/Half-Life/cstrike`
