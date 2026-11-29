@@ -33,7 +33,7 @@
 #include "ekz-core/runner.sma"
 #include "ekz-core/menus.sma"
 #include "ekz-core/timer.sma"
-#include "ekz-core/utilities.sma"
+#include "ekz-core/utility.sma"
 
 public plugin_natives()
 {
