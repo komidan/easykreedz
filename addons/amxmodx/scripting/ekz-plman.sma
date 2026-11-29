@@ -43,11 +43,10 @@ public plugin_init()
 {
     register_plugin(PLUGIN_NAME, EKZ_VERSION, PLUGIN_AUTHOR);
 
-    register_clcmd("say /plman", "cmd_Menu", ADMIN_CFG,
-        "Open the EKZ Plugin Manager"
-    );
+    ekz_messages_init();
 
-    ekz_chat_init();
+    register_clcmd("say /plman", "cmd_Menu", ADMIN_CFG, "Open the EKZ Plugin Manager" );
+
 }
 
 public cmd_Menu(id, level, cid)

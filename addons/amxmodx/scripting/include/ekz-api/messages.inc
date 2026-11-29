@@ -40,7 +40,7 @@
  *
  * @noreturn
  */
-stock ekz_chat_init()
+stock ekz_messages_init()
 {
     CC_SetPrefix(EKZ_CHAT_TAG);
 }

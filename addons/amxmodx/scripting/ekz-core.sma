@@ -42,11 +42,11 @@ public plugin_natives()
 
 public plugin_init()
 {
-    // Initializing things from the API comes first.
-    ekz_chat_init();
-
     // Always register plugin before other code.
     register_plugin(PLUGIN_NAME, EKZ_VERSION, PLUGIN_AUTHOR);
+
+    // Initializing things from the API comes first.
+    ekz_messages_init();
 
     // If your plugin is large enough it is split across files, create a
     // `plugin_init_(filename)` function and put it here.
