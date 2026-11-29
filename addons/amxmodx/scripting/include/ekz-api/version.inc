@@ -5,4 +5,4 @@
  * more about that here: https://semver.org/.
  */
 
-#define EKZ_VERSION "0.6.10-alpha"
+#define EKZ_VERSION "0.6.12-alpha"
