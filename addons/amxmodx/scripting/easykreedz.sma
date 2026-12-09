@@ -9,16 +9,19 @@
 #include <fakemeta>
 #include <fun>
 #include <hamsandwich>
+#include <engine>
 #include <xs>
 
 #include <api/globals>
 #include <api/chat>
 #include <api/hud>
 #include <api/player>
+#include <api/datetime>
 
 #include "core/config.sma"
 #include "core/damage.sma"
 #include "core/hook.sma"
+#include "core/timer.sma"
 
 #pragma semicolon 1
 
@@ -45,10 +48,17 @@ public plugin_init()
   PluginInit_Config();
   PluginInit_Damage();
   PluginInit_Hook();
+  PluginInit_Timer();
+}
+
+public client_putinserver(id)
+{
+  ClientPutInServer_Timer(id);
 }
 
 public client_disconnected(id)
 {
   ClientDisconnected_Damage(id);
   ClientDisconnected_Hook(id);
+  ClientDisconnected_Timer(id);
 }
