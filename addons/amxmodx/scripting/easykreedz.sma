@@ -9,13 +9,16 @@
 #include <fakemeta>
 #include <fun>
 #include <hamsandwich>
+#include <xs>
 
 #include <api/globals>
 #include <api/chat>
 #include <api/hud>
+#include <api/player>
 
 #include "core/config.sma"
 #include "core/damage.sma"
+#include "core/hook.sma"
 
 #pragma semicolon 1
 
@@ -26,6 +29,11 @@
 /**
  * Plugin Initialization
  */
+public plugin_precache()
+{
+  PluginPrecache_Hook();
+}
+
 public plugin_init()
 {
   register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
@@ -35,9 +43,11 @@ public plugin_init()
 
   PluginInit_Config();
   PluginInit_Damage();
+  PluginInit_Hook();
 }
 
 public client_disconnected(id)
 {
   ClientDisconnected_Damage(id);
+  ClientDisconnected_Hook(id);
 }
