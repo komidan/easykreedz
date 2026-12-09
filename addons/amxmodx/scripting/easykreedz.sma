@@ -26,9 +26,10 @@
 #define PLUGIN_VERSION "0.1.0-alpha"
 #define PLUGIN_AUTHOR  "komidan"
 
-/**
- * Plugin Initialization
- */
+// ========================================================================== //
+// Setup
+// ========================================================================== //
+
 public plugin_precache()
 {
   PluginPrecache_Hook();

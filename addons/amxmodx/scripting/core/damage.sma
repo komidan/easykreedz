@@ -47,7 +47,6 @@ public cmd_God(id)
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
 
-
   ToggleGod(id);
   return PLUGIN_HANDLED;
 }
@@ -151,6 +150,7 @@ public task_PlayerDeathMessage(taskid)
   return PLUGIN_HANDLED;
 }
 
+// Disables the console `kill` command.
 public OnClientKill(id)
 {
   console_print(id, "Sorry, this command is disabled.");
