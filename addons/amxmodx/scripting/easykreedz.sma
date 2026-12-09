@@ -9,9 +9,13 @@
 #include <fakemeta>
 #include <fun>
 #include <hamsandwich>
-#include <cromchat>
 
 #include <api/globals>
+#include <api/chat>
+#include <api/hud>
+
+#include "core/config.sma"
+#include "core/damage.sma"
 
 #pragma semicolon 1
 
@@ -26,4 +30,14 @@ public plugin_init()
 {
   register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
   log_amx("Server Running %s version %s", PLUGIN_NAME, PLUGIN_VERSION);
+
+  ekz_init_chat();
+
+  PluginInit_Config();
+  PluginInit_Damage();
+}
+
+public client_disconnected(id)
+{
+  ClientDisconnected_Damage(id);
 }
