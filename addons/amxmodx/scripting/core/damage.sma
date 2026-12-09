@@ -7,6 +7,10 @@
 #define TASK_PLAYER_RECOVER   2000
 #define TASK_PLAYER_DEATH_MSG 2100
 
+// ========================================================================== //
+// Setup
+// ========================================================================== //
+
 stock PluginInit_Damage()
 {
   register_forward(FM_ClientKill, "OnClientKill");
@@ -14,17 +18,9 @@ stock PluginInit_Damage()
   register_clcmd("say /kill", "cmd_Kill");
   register_clcmd("say /god", "cmd_God");
 
-  RegisterHam(Ham_TakeDamage, "player", "OnTakeDamage");
-}
+  register_event("ResetHUD", "damage_ClientSpawn", "be");
 
-stock ClientPutInServer_Damage(id)
-{
-  if (!ekz_player_is_indexed(id))
-    return;
-
-  if (get_cvar_num("ekz_default_godmode") == 1) {
-    set_user_godmode(id, 1);
-  }
+  RegisterHam(Ham_TakeDamage, "player", "ham_TakeDamage");
 }
 
 stock ClientDisconnected_Damage(id)
@@ -32,6 +28,10 @@ stock ClientDisconnected_Damage(id)
   remove_task(id + TASK_PLAYER_RECOVER);
   remove_task(id + TASK_PLAYER_DEATH_MSG);
 }
+
+// ========================================================================== //
+// Commands
+// ========================================================================== //
 
 public cmd_Kill(id)
 {
@@ -52,6 +52,44 @@ public cmd_God(id)
   return PLUGIN_HANDLED;
 }
 
+// ========================================================================== //
+// Events
+// ========================================================================== //
+
+public damage_ClientSpawn(id)
+{
+  if (!ekz_player_is_indexed(id))
+    return;
+
+  if (get_cvar_num("ekz_default_godmode"))
+    set_user_godmode(id, 1);
+}
+
+// Ham_TakeDamage
+// https://www.amxmodx.org/api/ham_const
+public ham_TakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
+{
+  if (!is_user_alive(victim) || get_user_godmode(victim))
+    return HAM_IGNORED;
+
+  new Float:health;
+  pev(victim, pev_health, health);
+
+  // armor is ignored, only use raw damage
+  if (damage >= health) {
+    PlayerKill(victim);
+    return HAM_SUPERCEDE;
+  }
+
+  remove_task(victim + TASK_PLAYER_RECOVER);
+  set_task(2.0, "task_PlayerRecover", victim + TASK_PLAYER_RECOVER);
+
+  return HAM_IGNORED;
+}
+
+// ========================================================================== //
+// Functions
+// ========================================================================== //
 
 stock PlayerKill(id)
 {
@@ -83,28 +121,6 @@ stock ToggleGod(id)
   }
 
   ekz_chat_send(id, "Godmode %s", e ? "^4Enabled^1" : "^7Disabled^1");
-}
-
-// Ham_TakeDamage
-// https://www.amxmodx.org/api/ham_const
-public OnTakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
-{
-  if (!is_user_alive(victim) || get_user_godmode(victim))
-    return HAM_IGNORED;
-
-  new Float:health;
-  pev(victim, pev_health, health);
-
-  // armor is ignored, only use raw damage
-  if (damage >= health) {
-    PlayerKill(victim);
-    return HAM_SUPERCEDE;
-  }
-
-  remove_task(victim + TASK_PLAYER_RECOVER);
-  set_task(2.0, "task_PlayerRecover", victim + TASK_PLAYER_RECOVER);
-
-  return HAM_IGNORED;
 }
 
 public task_PlayerRecover(taskid)
