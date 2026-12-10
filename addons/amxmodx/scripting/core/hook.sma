@@ -30,7 +30,6 @@ public PluginInit_Hook()
 {
   register_forward(FM_PlayerPreThink, "hook_PlayerPreThink");
 
-
   // Set the default color and speed
   for (new id = 1; id <= MaxClients; id++) {
     g_iHookColor[id][0] = 0;
