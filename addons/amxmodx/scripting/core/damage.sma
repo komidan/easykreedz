@@ -4,12 +4,20 @@
  * Recovering HP, Instant Respawn, and Godmode
  */
 
-#define TASK_PLAYER_RECOVER   2000
-#define TASK_PLAYER_DEATH_MSG 2100
+#define TASK_DAMAGE_RECOVER 1000
+#define TASK_DAMAGE_MESSAGE 1100
+#define TASK_DAMAGE_GODMODE 1200
+
+new bool:g_bDefaultGodModeApplied[MAXPLAYERS];
 
 // ========================================================================== //
 // Setup
 // ========================================================================== //
+
+stock ClientPutInServer_Damage()
+{
+  g_bDefaultGodModeApplied[id] = false;
+}
 
 stock PluginInit_Damage()
 {
@@ -18,15 +26,17 @@ stock PluginInit_Damage()
   register_clcmd("say /kill", "cmd_Kill");
   register_clcmd("say /god", "cmd_God");
 
-  register_event("ResetHUD", "damage_ClientSpawn", "be");
-
-  RegisterHam(Ham_TakeDamage, "player", "ham_TakeDamage");
+  RegisterHam(Ham_Spawn, "player", "ham_Spawn", 1);
+  RegisterHam(Ham_TakeDamage, "player", "ham_TakeDamage", 0);
 }
 
 stock ClientDisconnected_Damage(id)
 {
-  remove_task(id + TASK_PLAYER_RECOVER);
-  remove_task(id + TASK_PLAYER_DEATH_MSG);
+  g_bDefaultGodModeApplied[id] = false;
+
+  remove_task(id + TASK_DAMAGE_RECOVER);
+  remove_task(id + TASK_DAMAGE_MESSAGE);
+  remove_task(id + TASK_DAMAGE_GODMODE);
 }
 
 // ========================================================================== //
@@ -39,6 +49,7 @@ public cmd_Kill(id)
     return PLUGIN_HANDLED;
 
   PlayerKill(id);
+
   return PLUGIN_HANDLED;
 }
 
@@ -48,6 +59,7 @@ public cmd_God(id)
     return PLUGIN_HANDLED;
 
   ToggleGod(id);
+
   return PLUGIN_HANDLED;
 }
 
@@ -55,13 +67,20 @@ public cmd_God(id)
 // Events
 // ========================================================================== //
 
-public damage_ClientSpawn(id)
+public ham_Spawn(id)
 {
-  if (!ekz_player_is_indexed(id))
-    return;
+  if (!is_user_alive(id) || !ekz_player_is_indexed(id))
+    return HAM_IGNORED;
+
+  if (g_bDefaultGodModeApplied[id])
+    return HAM_IGNORED;
+
+  g_bDefaultGodModeApplied[id] = true;
 
   if (get_cvar_num("ekz_default_godmode"))
-    set_user_godmode(id, 1);
+    set_task(0.5, "task_GodMode", id + TASK_DAMAGE_GODMODE);
+
+  return HAM_HANDLED;
 }
 
 // Ham_TakeDamage
@@ -80,10 +99,10 @@ public ham_TakeDamage(victim, inflictor, attacker, Float:damage, damagebits)
     return HAM_SUPERCEDE;
   }
 
-  remove_task(victim + TASK_PLAYER_RECOVER);
-  set_task(2.0, "task_PlayerRecover", victim + TASK_PLAYER_RECOVER);
+  remove_task(victim + TASK_DAMAGE_RECOVER);
+  set_task(2.0, "task_DamageRecover", victim + TASK_DAMAGE_RECOVER);
 
-  return HAM_IGNORED;
+  return HAM_HANDLED;
 }
 
 // ========================================================================== //
@@ -95,10 +114,10 @@ stock PlayerKill(id)
   if (!is_user_alive(id))
     return;
 
-  remove_task(id + TASK_PLAYER_RECOVER);
-  remove_task(id + TASK_PLAYER_DEATH_MSG);
+  remove_task(id + TASK_DAMAGE_RECOVER);
+  remove_task(id + TASK_DAMAGE_MESSAGE);
 
-  set_task(0.1, "task_PlayerDeathMessage", id + TASK_PLAYER_DEATH_MSG);
+  set_task(0.1, "task_DeathMessage", id + TASK_DAMAGE_MESSAGE);
 
 #if defined DEBUG
   new name[64];
@@ -114,17 +133,26 @@ stock ToggleGod(id)
   new bool:e = !get_user_godmode(id);
   set_user_godmode(id, e);
 
-  if (get_cvar_float("ekz_allowed_godmode") == 0.0 && e) {
-    // TODO: Change to API chat methods.
-    ekz_chat_send(id, "Godmode is not allowed, times are ignored.");
-  }
+  if (get_cvar_float("ekz_allowed_godmode") == 0.0 && e)
+    ekz_send_chat(id, "Godmode is not allowed, times are ignored.");
 
-  ekz_chat_send(id, "Godmode %s", e ? "^4Enabled^1" : "^7Disabled^1");
+  ekz_send_chat(id, "Godmode %s", e ? "^4Enabled^1" : "^7Disabled^1");
 }
 
-public task_PlayerRecover(taskid)
+// Disables the console `kill` command.
+public OnClientKill(id)
 {
-  new id = taskid - TASK_PLAYER_RECOVER;
+  console_print(id, "Sorry, this command is disabled.");
+  return FMRES_SUPERCEDE;
+}
+
+// ========================================================================== //
+// Tasks
+// ========================================================================== //
+
+public task_DamageRecover(taskid)
+{
+  new id = taskid - TASK_DAMAGE_RECOVER;
 
   if (!is_user_alive(id) && !is_user_connected(id))
     return;
@@ -138,9 +166,9 @@ public task_PlayerRecover(taskid)
   set_user_health(id, 100);
 }
 
-public task_PlayerDeathMessage(taskid)
+public task_DeathMessage(taskid)
 {
-  new id = taskid - TASK_PLAYER_DEATH_MSG;
+  new id = taskid - TASK_DAMAGE_MESSAGE;
 
   if (!is_user_alive(id) && !is_user_connected(id))
     return PLUGIN_HANDLED;
@@ -150,10 +178,15 @@ public task_PlayerDeathMessage(taskid)
   return PLUGIN_HANDLED;
 }
 
-// Disables the console `kill` command.
-public OnClientKill(id)
+public task_GodMode(taskid)
 {
-  console_print(id, "Sorry, this command is disabled.");
-  return FMRES_SUPERCEDE;
-}
+  new id = taskid - TASK_DAMAGE_GODMODE;
 
+  if (!is_user_alive(id) && !is_user_connected(id))
+    return PLUGIN_HANDLED;
+
+  if (get_cvar_num("ekz_default_godmode"))
+    set_user_godmode(id, 1);
+
+  return PLUGIN_HANDLED;
+}
