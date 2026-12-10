@@ -21,6 +21,7 @@
 #include "core/config.sma"
 #include "core/damage.sma"
 #include "core/hook.sma"
+#include "core/menus.sma"
 #include "core/buttons.sma"
 #include "core/timer.sma"
 #include "core/commands.sma"
@@ -65,4 +66,5 @@ public client_disconnected(id)
   ClientDisconnected_Damage(id);
   ClientDisconnected_Hook(id);
   ClientDisconnected_Timer(id);
+  ClientDisconnected_Menu(id);
 }

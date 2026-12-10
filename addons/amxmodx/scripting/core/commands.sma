@@ -17,11 +17,19 @@ stock RegisterCommands()
   register_concmd("ekz_hookspeed", "cmd_HookSpeed");
   register_clcmd("+hook", "cmd_HookPlus");
   register_clcmd("-hook", "cmd_HookMinus");
+
+  // menus
+  register_clcmd("say /ekz", "cmd_ShowRootMenu");
+  register_clcmd("say /runner", "cmd_ShowRunnerMenu");
+  register_clcmd("chooseteam", "cmd_ShowRootMenu");
+  register_clcmd("buyammo1", "cmd_ShowRunnerMenu");
 }
 
 // ========================================================================== //
 // Commands
 // ========================================================================== //
+
+/* ===== [ damage.sma ] ===== */
 
 public cmd_Kill(id)
 {
@@ -42,6 +50,8 @@ public cmd_God(id)
 
   return PLUGIN_HANDLED;
 }
+
+/* ===== [ hook.sma ] ===== */
 
 public cmd_HookColor(id)
 {
@@ -93,6 +103,29 @@ public cmd_HookMinus(id)
     return PLUGIN_HANDLED;
 
   StopHook(id);
+
+  return PLUGIN_HANDLED;
+}
+
+/* ===== [ menus.sma ] ===== */
+
+public cmd_ShowRootMenu(id)
+{
+  if (!is_user_alive(id))
+    return PLUGIN_HANDLED;
+
+  ShowRootMenu(id);
+
+  return PLUGIN_HANDLED;
+}
+
+public cmd_ShowRunnerMenu(id)
+{
+  if (!is_user_alive(id))
+    return PLUGIN_HANDLED;
+
+  MenuStackClear(id);
+  MenuOpen(id, MENU_ID_RUNNER);
 
   return PLUGIN_HANDLED;
 }
