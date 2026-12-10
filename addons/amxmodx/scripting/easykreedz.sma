@@ -52,6 +52,7 @@ public plugin_init()
   PluginInit_Damage();
   PluginInit_Hook();
   PluginInit_Timer();
+  PluginInit_Buttons();
 
   RegisterCommands();
 }
