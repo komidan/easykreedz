@@ -30,10 +30,6 @@ public PluginInit_Hook()
 {
   register_forward(FM_PlayerPreThink, "hook_PlayerPreThink");
 
-  register_concmd("ekz_hookcolor", "cmd_HookColor");
-  register_concmd("ekz_hookspeed", "cmd_HookSpeed");
-  register_clcmd("+hook", "cmd_HookPlus");
-  register_clcmd("-hook", "cmd_HookMinus");
 
   // Set the default color and speed
   for (new id = 1; id <= MaxClients; id++) {
@@ -48,72 +44,14 @@ public PluginInit_Hook()
 public ClientDisconnected_Hook(id)
 {
   remove_task(id + HOOK_BEAM_TASK);
-  HookStop(id);
-}
-
-// ========================================================================== //
-// Commands
-// ========================================================================== //
-
-public cmd_HookColor(id)
-{
-  if (read_argc() != 4) {
-    ekz_send_console(id, "Usage: ekz_hookcolor <0-255> <0-255> <0-255>");
-    return PLUGIN_HANDLED;
-  }
-
-  new arg[4];
-  new r, g, b;
-
-  read_argv(1, arg, charsmax(arg));
-  r = str_to_num(arg);
-  read_argv(2, arg, charsmax(arg));
-  g = str_to_num(arg);
-  read_argv(3, arg, charsmax(arg));
-  b = str_to_num(arg);
-
-  HookSetColor(id, r, g, b);
-
-  return PLUGIN_HANDLED;
-}
-
-public cmd_HookSpeed(id)
-{
-  if (read_argc() != 2) {
-    ekz_send_console(id, "Usage: ekz_hookspeed <1-%.1f>", HOOK_MAX_SPEED);
-    return PLUGIN_HANDLED;
-  }
-
-  HookSetSpeed(id, read_argv_float(1));
-
-  return PLUGIN_HANDLED;
-}
-
-public cmd_HookPlus(id)
-{
-  if (!is_user_alive(id))
-    return PLUGIN_HANDLED;
-
-  HookStart(id);
-
-  return PLUGIN_HANDLED;
-}
-
-public cmd_HookMinus(id)
-{
-  if (!is_user_alive(id))
-    return PLUGIN_HANDLED;
-
-  HookStop(id);
-
-  return PLUGIN_HANDLED;
+  StopHook(id);
 }
 
 // ========================================================================== //
 // Functions
 // ========================================================================== //
 
-stock HookSetColor(id, r, g, b)
+stock SetHookColor(id, r, g, b)
 {
   if (!ekz_player_is_indexed(id) || !is_user_connected(id))
     return;
@@ -128,7 +66,7 @@ stock HookSetColor(id, r, g, b)
   g_iHookColor[id][2] = b;
 }
 
-stock HookSetSpeed(id, Float:speed)
+stock SetHookSpeed(id, Float:speed)
 {
   if (!ekz_player_is_indexed(id) || !is_user_connected(id))
     return;
@@ -137,7 +75,7 @@ stock HookSetSpeed(id, Float:speed)
   g_fHookSpeed[id] = floatclamp(speed, 1.0, HOOK_MAX_SPEED);
 }
 
-stock HookStart(id)
+stock StartHook(id)
 {
   if (!is_user_alive(id) || g_bIsHooked[id])
     return;
@@ -169,8 +107,8 @@ stock HookStart(id)
     get_tr2(trace, TR_vecEndPos, g_vecHookPoint[id]);
     g_bIsHooked[id] = true;
 
-    HookDrawBeam(id);
-    set_task(HOOK_BEAM_INTERVAL, "task_HookRefreshBeam",
+    DrawHookBeam(id);
+    set_task(HOOK_BEAM_INTERVAL, "task_RefreshBeam",
       id + HOOK_BEAM_TASK, _, _, "b"
     );
   }
@@ -178,14 +116,14 @@ stock HookStart(id)
   free_tr2(trace);
 }
 
-stock HookStop(id)
+stock StopHook(id)
 {
   if (!g_bIsHooked[id])
     return;
 
   g_bIsHooked[id] = false;
   remove_task(id + HOOK_BEAM_TASK);
-  HookKillBeam(id);
+  KillHookBeam(id);
 }
 
 public hook_PlayerPreThink(id)
@@ -208,12 +146,12 @@ public hook_PlayerPreThink(id)
 
   set_pev(id, pev_velocity, velocity);
 
-  HookDrawBeam(id);
+  DrawHookBeam(id);
 
   return FMRES_IGNORED;
 }
 
-stock HookDrawBeam(id)
+stock DrawHookBeam(id)
 {
   if (!ekz_player_is_indexed(id) || !is_user_connected(id))
     return;
@@ -239,7 +177,7 @@ stock HookDrawBeam(id)
   message_end();
 }
 
-stock HookKillBeam(id)
+stock KillHookBeam(id)
 {
   message_begin(MSG_ALL, SVC_TEMPENTITY);
   write_byte(TE_KILLBEAM);
@@ -247,14 +185,18 @@ stock HookKillBeam(id)
   message_end();
 }
 
-public task_HookRefreshBeam(taskid)
+// ========================================================================== //
+// Tasks
+// ========================================================================== //
+
+public task_RefreshBeam(taskid)
 {
   new id = taskid - HOOK_BEAM_TASK;
 
   if (!is_user_alive(id)) {
-    HookStop(id);
+    StopHook(id);
     return;
   }
 
-  HookDrawBeam(id);
+  DrawHookBeam(id);
 }

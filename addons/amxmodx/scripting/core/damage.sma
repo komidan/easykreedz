@@ -23,8 +23,6 @@ stock PluginInit_Damage()
 {
   register_forward(FM_ClientKill, "OnClientKill");
 
-  register_clcmd("say /kill", "cmd_Kill");
-  register_clcmd("say /god", "cmd_God");
 
   RegisterHam(Ham_Spawn, "player", "ham_Spawn", 1);
   RegisterHam(Ham_TakeDamage, "player", "ham_TakeDamage", 0);
@@ -37,30 +35,6 @@ stock ClientDisconnected_Damage(id)
   remove_task(id + TASK_DAMAGE_RECOVER);
   remove_task(id + TASK_DAMAGE_MESSAGE);
   remove_task(id + TASK_DAMAGE_GODMODE);
-}
-
-// ========================================================================== //
-// Commands
-// ========================================================================== //
-
-public cmd_Kill(id)
-{
-  if (!is_user_alive(id))
-    return PLUGIN_HANDLED;
-
-  PlayerKill(id);
-
-  return PLUGIN_HANDLED;
-}
-
-public cmd_God(id)
-{
-  if (!is_user_alive(id))
-    return PLUGIN_HANDLED;
-
-  ToggleGod(id);
-
-  return PLUGIN_HANDLED;
 }
 
 // ========================================================================== //

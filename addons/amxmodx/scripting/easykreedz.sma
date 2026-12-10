@@ -23,6 +23,7 @@
 #include "core/hook.sma"
 #include "core/buttons.sma"
 #include "core/timer.sma"
+#include "core/commands.sma"
 
 #pragma semicolon 1
 
@@ -50,6 +51,8 @@ public plugin_init()
   PluginInit_Damage();
   PluginInit_Hook();
   PluginInit_Timer();
+
+  RegisterCommands();
 }
 
 public client_putinserver(id)
