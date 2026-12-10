@@ -50,7 +50,7 @@ stock ekz_init_chat()
  *
  * @noreturn
  */
-stock ekz_chat_send(id, const message[], any:...)
+stock ekz_send_chat(id, const message[], any:...)
 {
   new buffer[256];
   vformat(buffer, charsmax(buffer), message, 3);
@@ -66,9 +66,9 @@ stock ekz_chat_send(id, const message[], any:...)
  *
  * @noreturn
  */
-stock ekz_chat_send_all(const message[], any:...)
+stock ekz_send_chat_all(const message[], any:...)
 {
-  new buffer[256]
+  new buffer[256];
   new num = get_playersnum();
   vformat(buffer, charsmax(buffer), message, 2);
 
@@ -86,7 +86,7 @@ stock ekz_chat_send_all(const message[], any:...)
  *
  * @noreturn
  */
-stock ekz_console_send(id, const message[], any:...)
+stock ekz_send_console(id, const message[], any:...)
 {
   new buffer[256];
   vformat(buffer, charsmax(buffer), message, 3);
@@ -102,7 +102,7 @@ stock ekz_console_send(id, const message[], any:...)
  *
  * @noreturn
  */
-stock ekz_console_send_all(const message[], any:...)
+stock ekz_send_console_all(const message[], any:...)
 {
   new buffer[256];
   new num = get_playersnum();

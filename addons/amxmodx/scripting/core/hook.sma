@@ -58,7 +58,7 @@ public ClientDisconnected_Hook(id)
 public cmd_HookColor(id)
 {
   if (read_argc() != 4) {
-    ekz_console_send(id, "Usage: ekz_hookcolor <0-255> <0-255> <0-255>");
+    ekz_send_console(id, "Usage: ekz_hookcolor <0-255> <0-255> <0-255>");
     return PLUGIN_HANDLED;
   }
 
@@ -80,7 +80,7 @@ public cmd_HookColor(id)
 public cmd_HookSpeed(id)
 {
   if (read_argc() != 2) {
-    ekz_console_send(id, "Usage: ekz_hookspeed <1-%.1f>", HOOK_MAX_SPEED);
+    ekz_send_console(id, "Usage: ekz_hookspeed <1-%.1f>", HOOK_MAX_SPEED);
     return PLUGIN_HANDLED;
   }
 
@@ -119,7 +119,7 @@ stock HookSetColor(id, r, g, b)
     return;
 
   if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
-    ekz_console_send(id, "Values outside of range.");
+    ekz_send_console(id, "Values outside of range.");
     return;
   }
 

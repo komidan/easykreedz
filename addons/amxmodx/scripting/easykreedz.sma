@@ -21,6 +21,7 @@
 #include "core/config.sma"
 #include "core/damage.sma"
 #include "core/hook.sma"
+#include "core/buttons.sma"
 #include "core/timer.sma"
 
 #pragma semicolon 1
