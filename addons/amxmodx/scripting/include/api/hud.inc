@@ -14,12 +14,10 @@
 
 #pragma semicolon 1
 
-enum _:HudChannels {
-  HUD_ANY     = -1,
-  HUD_REGULAR =  1,
-//HUD_        =  2,
-//HUD_        =  3,
-  HUD_WARNING =  4
+enum HudChannels
+{
+  HUD_CH_MESSAGE = 0,
+  HUD_CH_WARNING
 };
 
 /**
@@ -37,14 +35,14 @@ stock ekz_hud_warning(id, const message[], any:...)
   vformat(buffer, charsmax(buffer), message, 3);
 
   set_hudmessage(
-    255, 64, 64,  // RGB color
-    -1.0, 0.25,   // Position (center, upper portion)
-    0,            // Effect
-    0.0,          // Effect duration
-    2.5,          // Hold duration
-    0.1,          // Fade-in
-    0.1,          // Fade-out
-    HUD_WARNING   // HUD channel
+    255, 64, 64,    // RGB color
+    -1.0, 0.25,     // Position (center, upper portion)
+    0,              // Effect
+    0.0,            // Effect duration
+    2.5,            // Hold duration
+    0.1,            // Fade-in
+    0.1,            // Fade-out
+    HUD_CH_WARNING  // HUD channel
   );
 
   show_hudmessage(id, "%s", buffer);
@@ -72,7 +70,7 @@ stock ekz_hud_message(id, const message[], any:...)
     2.5,            // Hold duration
     0.1,            // Fade-in
     0.1,            // Fade-out
-    HUD_ANY         // HUD channel (automatic)
+    HUD_CH_MESSAGE  // HUD channel (automatic)
   );
 
   show_hudmessage(id, "%s", buffer);
