@@ -1,6 +1,8 @@
 /**
  * EasyKreedz
  *
+ * The plugin with features to run maps, long-jump, and create maps.
+ *
  * Copyright (C) 2026-2027 komidan
  */
 
@@ -51,7 +53,6 @@ public plugin_init()
   PluginInit_Config();
   PluginInit_Damage();
   PluginInit_Hook();
-  PluginInit_Timer();
   PluginInit_Buttons();
 
   RegisterCommands();

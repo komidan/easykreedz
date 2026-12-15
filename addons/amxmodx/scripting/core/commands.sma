@@ -23,6 +23,13 @@ stock RegisterCommands()
   register_clcmd("say /runner", "cmd_ShowRunnerMenu");
   register_clcmd("chooseteam", "cmd_ShowRootMenu");
   register_clcmd("buyammo1", "cmd_ShowRunnerMenu");
+
+  // config
+  register_concmd("ekz_config_reload", "cmd_ConfigReload", ADMIN_CFG);
+  register_concmd("ekz_config_generate", "cmd_ConfigGenerate", ADMIN_CFG);
+
+  // timer
+  register_clcmd("say /stop", "cmd_StopTimer");
 }
 
 // ========================================================================== //
@@ -129,3 +136,42 @@ public cmd_ShowRunnerMenu(id)
 
   return PLUGIN_HANDLED;
 }
+
+/* ===== [ config.sma ] ===== */
+
+public cmd_ConfigReload(id, level, cid)
+{
+  if (!cmd_access(id, level, cid, 1))
+    return PLUGIN_HANDLED;
+
+  ConfigReload();
+
+  return PLUGIN_HANDLED;
+}
+
+public cmd_ConfigGenerate(id, level, cid)
+{
+  if (!cmd_access(id, level, cid, 1))
+    return PLUGIN_HANDLED;
+
+  new arg[16];
+  read_argv(1, arg, charsmax(arg));
+
+  new bool:force = bool:equali(arg, "force");
+  ConfigGenerate(force);
+
+  return PLUGIN_HANDLED;
+}
+
+/* ===== [ timer.sma ] ===== */
+
+public cmd_StopTimer(id)
+{
+  if (!is_user_alive(id))
+    return PLUGIN_HANDLED;
+
+  StopTimer(id);
+
+  return PLUGIN_HANDLED;
+}
+

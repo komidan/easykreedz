@@ -4,6 +4,13 @@
  * Timing Functionality
  */
 
+enum TimerState
+{
+  TIMER_STATE_INACTIVE,
+  TIMER_STATE_ACTIVE,
+  TIMER_STATE_PAUSED
+};
+
 // Meta-Flags, data about a run. Can invalidate a run to some.
 #define TIMER_FLAG_DIED    (1 << 0)
 #define TIMER_FLAG_PAUSED  (1 << 1)
@@ -27,12 +34,6 @@ new g_iTimerFlags[MAXPLAYERS];
 // Setup
 // ========================================================================== //
 
-stock PluginInit_Timer()
-{
-  register_clcmd("say /stop", "cmd_StopTimer");
-  // TODO: Add /pause
-}
-
 stock ClientPutInServer_Timer(id)
 {
   g_eTimerState[id] = TIMER_STATE_INACTIVE;
@@ -41,20 +42,6 @@ stock ClientPutInServer_Timer(id)
 stock ClientDisconnected_Timer(id)
 {
   g_eTimerState[id] = TIMER_STATE_INACTIVE;
-}
-
-// ========================================================================== //
-// Commands
-// ========================================================================== //
-
-public cmd_StopTimer(id)
-{
-  if (!is_user_alive(id))
-    return PLUGIN_HANDLED;
-
-  StopTimer(id);
-
-  return PLUGIN_HANDLED;
 }
 
 // ========================================================================== //
@@ -67,15 +54,18 @@ stock StartTimer(id)
   g_fStartTime[id] = get_gametime();
 
   ekz_send_chat(id, "Timer Started");
-  // Reset Player's Timer Data
-  // Show the Runner Menu?
+  // TODO: Reset Player's Timer Data
+  // NOTE: Show the Runner Menu?
 }
 
 stock StopTimer(id)
 {
+  if (g_eTimerState[id] == TIMER_STATE_INACTIVE)
+    return;
+
   g_eTimerState[id] = TIMER_STATE_INACTIVE;
   ekz_send_chat(id, "Timer Stopped");
-  // Reset Player's Timer Data
+  // TODO: Reset Player's Timer Data
 }
 
 stock EndTimer(id)
@@ -84,7 +74,7 @@ stock EndTimer(id)
     return;
 
   if (g_eTimerState[id] == TIMER_STATE_INACTIVE) {
-    // TODO: Make a HUD warning?
+    // NOTE: Make a HUD warning?
     ekz_send_chat(id, "Timer not started");
     return;
   }

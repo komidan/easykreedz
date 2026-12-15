@@ -37,38 +37,7 @@ stock PluginInit_Config()
   new registered = CreateCvars(g_Cvars, sizeof(g_Cvars));
   log_amx("Loaded %d out of %d CVARs.", registered, sizeof(g_Cvars));
 
-  register_concmd("ekz_config_reload", "cmd_ConfigReload", ADMIN_CFG);
-  register_concmd("ekz_config_generate", "cmd_ConfigGenerate", ADMIN_CFG);
-
   ConfigGenerate();
-}
-
-// ========================================================================== //
-// Commands
-// ========================================================================== //
-
-public cmd_ConfigReload(id, level, cid)
-{
-  if (!cmd_access(id, level, cid, 1))
-    return PLUGIN_HANDLED;
-
-  ConfigReload();
-
-  return PLUGIN_HANDLED;
-}
-
-public cmd_ConfigGenerate(id, level, cid)
-{
-  if (!cmd_access(id, level, cid, 1))
-    return PLUGIN_HANDLED;
-
-  new arg[16];
-  read_argv(1, arg, charsmax(arg));
-
-  new bool:force = bool:equali(arg, "force");
-  ConfigGenerate(force);
-
-  return PLUGIN_HANDLED;
 }
 
 // ========================================================================== //
@@ -120,10 +89,8 @@ stock bool:ConfigGenerate(bool:force = false)
     configs_dir
   );
 
-  if (file_exists(config_file) && !force) {
-    log_amx("Configuration Found. Use `force` to regenerate.");
+  if (file_exists(config_file) && !force)
     return true;
-  }
 
   new file = fopen(config_file, "wt");
 

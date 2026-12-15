@@ -3,14 +3,6 @@
  *
  * Finding the start/end buttons.
  */
-
-enum TimerState
-{
-  TIMER_STATE_INACTIVE,
-  TIMER_STATE_ACTIVE,
-  TIMER_STATE_PAUSED
-};
-
 enum TimerType
 {
   TIMER_TYPE_NONE,
