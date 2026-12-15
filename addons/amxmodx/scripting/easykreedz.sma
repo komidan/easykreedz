@@ -31,7 +31,7 @@
 #pragma semicolon 1
 
 #define PLUGIN_NAME    "EasyKreedz"
-#define PLUGIN_VERSION "0.1.0-alpha"
+#define PLUGIN_VERSION "0.1.0-dev"
 #define PLUGIN_AUTHOR  "komidan"
 
 // ========================================================================== //
