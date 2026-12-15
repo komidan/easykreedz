@@ -3,6 +3,7 @@
  *
  * Finding the start/end buttons.
  */
+
 enum TimerType
 {
   TIMER_TYPE_NONE,
@@ -20,7 +21,8 @@ new const g_szTimerTargetsEnd[][] = {
   "counter_off"
 };
 
-// Entity IDs of the start/end timer.
+// Entity IDs of the start/end timer. This might need to be changed if bonus
+// sections are a thing in 1.6 Kreedz. Later!
 new g_iEntityStartTimerId;
 new g_iEntityEndTimerId;
 
