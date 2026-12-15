@@ -70,7 +70,7 @@ stock ekz_hud_message(id, const message[], any:...)
     2.5,            // Hold duration
     0.1,            // Fade-in
     0.1,            // Fade-out
-    HUD_CH_MESSAGE  // HUD channel (automatic)
+    int:HUD_CH_MESSAGE  // HUD channel (automatic)
   );
 
   show_hudmessage(id, "%s", buffer);
