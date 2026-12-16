@@ -1,23 +1,41 @@
+<div align="center">
+
 ![logo](res/placeholder_800x200.png)
-(need a logo)
+
+[![AI-Read](https://img.shields.io/badge/AI-READ-grey?style=for-the-badge&logoSize=auto&color=fff)](https://0rwx.com/)
+![Last Commit](https://img.shields.io/github/last-commit/komidan/easykreedz?style=for-the-badge)
+[![Discord](https://img.shields.io/badge/Discord-5864F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.com/aGmFB2HRPC)
+
+</div>
 
 ---
 
-> ### Warning
+> #### IMPORTANT
 >
-> This is under **heavy development**, do not use it to submit demos or for any
-> kind of "legitimacy" proving until it has been approved and has a stable
-> release.
+> This is under **heavy development**, do not use it to submit demos until it
+> has been approved and has a stable release.
 
-EasyKreedz is a plugin using [AMX Mod X](https://www.amxmodx.org) that (at
-some point) works on both LAN and on a server.
+EasyKreedz is a plugin using [AMX Mod X](https://www.amxmodx.org "AMX Mod X")
+that (at some point) works on both LAN and on a server.
 
 > Currently, LAN is the main focus.
 
 # Table of Contents
 
-*to-be-added*
+- [Installation](#installation)
+  - [Requirements](#requirements)
+  - [Building](#building)
+- [Configuration](#configuration)
+- [Credits](#credits)
 
-## Credits
+# Installation
+
+## Requirements
+
+## Building
+
+# Configuration
+
+# Credits
+
 - **[CromChat](https://github.com/OciXCrom/CromChat)** _Used to give users fancy messages in chat._
-- _to-be-added_
