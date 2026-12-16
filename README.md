@@ -4,7 +4,7 @@
 
 [![AI-Read](https://img.shields.io/badge/AI-READ-grey?style=for-the-badge&logoSize=auto&color=fff)](https://0rwx.com/)
 ![Last Commit](https://img.shields.io/github/last-commit/komidan/easykreedz?style=for-the-badge)
-[![Discord](https://img.shields.io/badge/Discord-5864F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.com/aGmFB2HRPC)
+[![Discord](https://img.shields.io/badge/Discord-5864F2?logo=discord&logoColor=white&style=for-the-badge)](https://discord.gg/invite/aGmFB2HRPC)
 
 </div>
 
