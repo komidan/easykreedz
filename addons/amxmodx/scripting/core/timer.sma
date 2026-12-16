@@ -54,8 +54,10 @@ stock StartTimer(id)
   g_fStartTime[id] = get_gametime();
 
   ekz_send_chat(id, "Timer Started");
-  // TODO: Reset Player's Timer Data
-  // NOTE: Show the Runner Menu?
+
+  ResetRunner(id);
+
+  MenuShow(id, MENU_ID_RUNNER);
 }
 
 stock StopTimer(id)
@@ -65,7 +67,8 @@ stock StopTimer(id)
 
   g_eTimerState[id] = TIMER_STATE_INACTIVE;
   ekz_send_chat(id, "Timer Stopped");
-  // TODO: Reset Player's Timer Data
+
+  ResetRunner(id);
 }
 
 stock EndTimer(id)
@@ -87,10 +90,27 @@ stock EndTimer(id)
 
   ekz_format_gametime(time, time_formatted, charsmax(time_formatted));
 
+  new run_type_formatted[32];
+
+  new cp = GetCheckpointTotal(id);
+  new gc = GetGocheckTotal(id);
+
+  if (gc == 0) {
+    formatex(run_type_formatted, charsmax(run_type_formatted),
+      "%s", "(PRO)"
+    );
+  } else {
+    formatex(run_type_formatted, charsmax(run_type_formatted),
+      "%s [%d/%d]", "(NUB)", cp, gc
+    );
+  }
+
   ekz_send_chat_all(
-    "Player ^4%s ^1finished ^4%s ^1in ^5%s^1 (%b)",
-    name, map, time_formatted, g_iTimerFlags[id]
+    "Player ^4%s ^1finished ^4%s ^1in ^5%s^1 %s (%b)",
+    name, map, time_formatted, run_type_formatted, g_iTimerFlags[id]
   );
+
+  ResetRunner(id);
 
   // Store time locally...
 }

@@ -2,24 +2,11 @@
  * menus.sma
  */
 
-#define EKZ_MENU_TAG "\d[\rEKZ\d]\y"
-
-#define MENU_STACK_SIZE 8
-
-enum MenuID
-{
-  MENU_ID_NONE = -1,
-  MENU_ID_MAIN = 0,
-  MENU_ID_RUNNER
-};
-
-#define MENU_ID_MAIN 0
-
 new g_MenuStack[MAXPLAYERS][MENU_STACK_SIZE];
 new g_MenuStackTop[MAXPLAYERS];
 
 // ========================================================================== //
-// Functions
+// Setup
 // ========================================================================== //
 
 stock ClientDisconnected_Menu(id)
@@ -55,13 +42,23 @@ stock ShowRunnerMenu(id)
   SetMenuExitString(id, menu);
 
   new cptext[32];
-  formatex(cptext, charsmax(cptext), "CP #%d", -1);
+  formatex(cptext, charsmax(cptext), "Checkpoint \d#%d\w",
+    GetCheckpointTotal(id)
+  );
 
   new gctext[32];
-  formatex(gctext, charsmax(gctext), "GC #%d", -1);
+  formatex(gctext, charsmax(gctext), "Gocheck \d#%d\w",
+    GetGocheckTotal(id)
+  );
 
   menu_additem(menu, cptext);
   menu_additem(menu, gctext);
+
+  menu_addblank(menu, 0);
+
+  menu_additem(menu, "Start");
+  menu_additem(menu, "Previous");
+  menu_additem(menu, "Next");
 
   menu_display(id, menu);
 }
@@ -170,12 +167,27 @@ public handler_RunnerMenu(id, menu, item)
   }
 
   switch (item) {
-    case 0: { // TODO: Checkpoints
-      // SaveCheckpoint(id)
+    case 0: {
+      SaveCheckpoint(id);
       MenuShow(id, MENU_ID_RUNNER);
     }
-    case 1: { // TODO: Gocheck
-      // LoadCheckpoint(id)
+    case 1: {
+      LoadCheckpoint(id);
+      MenuShow(id, MENU_ID_RUNNER);
+    }
+    case 2: {
+      // TODO: Implement a confirmation menu method.
+      StopTimer(id);
+      LoadStart(id);
+
+      MenuShow(id, MENU_ID_RUNNER);
+    }
+    case 3: {
+      LoadPrevious(id);
+      MenuShow(id, MENU_ID_RUNNER);
+    }
+    case 4: {
+      LoadNext(id);
       MenuShow(id, MENU_ID_RUNNER);
     }
   }

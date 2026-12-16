@@ -19,14 +19,21 @@
 #include <api/hud>
 #include <api/player>
 #include <api/datetime>
+#include <api/math>
 
+#include <core/hook>
+#include <core/menus>
+#include <core/teleports>
+
+#include "core/buttons.sma"
+#include "core/commands.sma"
 #include "core/config.sma"
 #include "core/damage.sma"
+#include "core/forwards.sma"
 #include "core/hook.sma"
 #include "core/menus.sma"
-#include "core/buttons.sma"
+#include "core/teleports.sma"
 #include "core/timer.sma"
-#include "core/commands.sma"
 
 #pragma semicolon 1
 

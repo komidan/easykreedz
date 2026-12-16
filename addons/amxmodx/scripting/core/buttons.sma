@@ -101,6 +101,7 @@ public ham_OnButtonUse(ent, caller, activator, use_type, Float:value)
 
   if (ent == g_iEntityStartTimerId) {
     StartTimer(activator);
+    SaveStart(activator);
   } else if (ent == g_iEntityEndTimerId) {
     EndTimer(activator);
   }
