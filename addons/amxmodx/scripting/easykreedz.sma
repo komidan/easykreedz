@@ -8,22 +8,23 @@
 
 #include <amxmisc>
 #include <amxmodx>
+#include <engine>
 #include <fakemeta>
 #include <fun>
 #include <hamsandwich>
-#include <engine>
 #include <xs>
 
-#include <api/globals>
 #include <api/chat>
-#include <api/hud>
-#include <api/player>
 #include <api/datetime>
+#include <api/globals>
+#include <api/hud>
 #include <api/math>
+#include <api/player>
 
 #include <core/hook>
 #include <core/menus>
 #include <core/teleports>
+#include <core/weapons>
 
 #include "core/buttons.sma"
 #include "core/commands.sma"
@@ -34,6 +35,7 @@
 #include "core/menus.sma"
 #include "core/teleports.sma"
 #include "core/timer.sma"
+#include "core/weapons.sma"
 
 #pragma semicolon 1
 

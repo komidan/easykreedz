@@ -10,5 +10,6 @@ enum MenuID
 {
   MENU_ID_NONE = -1,
   MENU_ID_MAIN = 0,
-  MENU_ID_RUNNER
+  MENU_ID_RUNNER,
+  MENU_ID_WEAPONS
 };

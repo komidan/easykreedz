@@ -30,6 +30,9 @@ stock RegisterCommands()
 
   // timer
   register_clcmd("say /stop", "cmd_StopTimer");
+
+  // weapons
+  register_clcmd("say /weapons", "cmd_ShowWeaponMenu");
 }
 
 // ========================================================================== //
@@ -171,6 +174,19 @@ public cmd_StopTimer(id)
     return PLUGIN_HANDLED;
 
   StopTimer(id);
+
+  return PLUGIN_HANDLED;
+}
+
+/* ===== [ weapons.sma ] ===== */
+
+public cmd_ShowWeaponMenu(id)
+{
+  if (!is_user_alive(id))
+    return PLUGIN_HANDLED;
+
+  MenuStackClear(id);
+  MenuOpen(id, MENU_ID_WEAPONS);
 
   return PLUGIN_HANDLED;
 }

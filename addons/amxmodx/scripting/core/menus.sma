@@ -28,6 +28,7 @@ stock ShowMainMenu(id)
   SetMenuExitString(id, menu);
 
   menu_additem(menu, "Runner");
+  menu_additem(menu, "Weapons");
 
   menu_display(id, menu);
 }
@@ -59,6 +60,22 @@ stock ShowRunnerMenu(id)
   menu_additem(menu, "Start");
   menu_additem(menu, "Previous");
   menu_additem(menu, "Next");
+
+  menu_display(id, menu);
+}
+
+stock ShowWeaponMenu(id)
+{
+  new name[32];
+  FormatMenuName("Weapons", name, charsmax(name));
+
+  new menu = menu_create(name, "handler_WeaponMenu");
+
+  SetMenuExitString(id, menu);
+
+  for (new i = 0; i < sizeof(g_Weapons); i++) {
+    menu_additem(menu, g_Weapons[i][0]);
+  }
 
   menu_display(id, menu);
 }
@@ -108,6 +125,7 @@ stock MenuShow(id, MenuID:menu_id)
   switch (menu_id) {
     case MENU_ID_MAIN: ShowMainMenu(id);
     case MENU_ID_RUNNER: ShowRunnerMenu(id);
+    case MENU_ID_WEAPONS: ShowWeaponMenu(id);
   }
 }
 
@@ -152,6 +170,8 @@ public handler_MainMenu(id, menu, item)
   switch (item) {
     case 0: // Runner Menu
       MenuOpen(id, MENU_ID_RUNNER);
+    case 1:
+      MenuOpen(id, MENU_ID_WEAPONS);
   }
 
   menu_destroy(menu);
@@ -191,6 +211,20 @@ public handler_RunnerMenu(id, menu, item)
       MenuShow(id, MENU_ID_RUNNER);
     }
   }
+
+  menu_destroy(menu);
+  return PLUGIN_HANDLED;
+}
+
+public handler_WeaponMenu(id, menu, item)
+{
+  if (item == MENU_EXIT) {
+    menu_destroy(menu);
+    MenuBack(id);
+    return PLUGIN_HANDLED;
+  }
+
+  GiveWeapon(id, g_Weapons[item][0], true);
 
   menu_destroy(menu);
   return PLUGIN_HANDLED;
