@@ -30,8 +30,8 @@ elif SYSTEM == "linux":
 GAME_DIR = STEAM_DIR / "steamapps/common/Half-Life/cstrike"
 
 FILES_TO_ZIP = [
-  "addons/amxmodx/configs",
-  "addons/amxmodx/plugins",
+  "addons/amxmodx/configs/plugins-easykreedz.ini",
+  "addons/amxmodx/plugins/easykreedz.amxx",
   "liblist.gam"
 ]
 
@@ -96,7 +96,7 @@ if args.zip:
       for file in [path, *path.rglob("*")]:
         if file.is_file() and file.name != ".gitkeep":
           z.write(file, file.relative_to(ROOT))
-    z.write(AMXX, AMXX.relative_to(ROOT))
+  print("[LOG] Zipped")
 
 if args.install:
   shutil.copy(AMXX, GAME_DIR / "addons/amxmodx/plugins/")
