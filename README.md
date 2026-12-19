@@ -10,15 +10,23 @@
 
 ---
 
-> #### IMPORTANT
+> ### WARNING
 >
-> This is under **heavy development**, do not use it to submit demos until it
-> has been approved and has a stable release.
+> This is under **heavy development**, do not use it to record/submit demos
+> until it has been given the green-light from admins and has a stable release.
 
-EasyKreedz is a plugin using [AMX Mod X](https://www.amxmodx.org "AMX Mod X")
-that (at some point) works on both LAN and on a server.
+> ### IMPORTANT
+>
+> Currently, LAN application is the main focus, however code is already being
+> written to be used in a server environment, feel free to test it and report
+> issues.
 
-> Currently, LAN is the main focus.
+EasyKreedz is a free and open-source plugin utilizing [AMX Mod
+X](https://www.amxmodx.org "AMX Mod X") that works in both the LAN and server
+environment. It features a large list of tools that runners, map makers, and
+jumpstatters can enjoy including:
+
+- Coming Soon™
 
 # Table of Contents
 
@@ -32,9 +40,42 @@ that (at some point) works on both LAN and on a server.
 
 ## Requirements
 
+The downloads listed below are all found on
+https://www.amxmodx.org/downloads.php
+
+- AMD Mod X v1.10+
+  - [Direct Download
+    (Linux)](https://github.com/alliedmodders/amxmodx/releases/download/1.10.0.5491/amxmodx-1.10.0-git5491-base-linux.tar.gz)
+  - [Direct Download
+    (Windows)](https://github.com/alliedmodders/amxmodx/releases/download/1.10.0.5491/amxmodx-1.10.0-git5491-base-windows.zip)
+- MetaMod v1.21+
+  - [Direct Download](https://www.amxmodx.org/release/metamod-1.21.1-am.zip)
+
 ## Building
 
+> ### IMPORTANT
+>
+> The build script is untested on Windows!
+
+The [build.py](./build.py) script has three arguments:
+
+| Argument | Description                                                                    |
+| :------: | ------------------------------------------------------------------------------ |
+|    -i    | Compile and move the compiled `.amxx` file to `addons/amxmodx/plugins` folder. |
+|    -d    | Used to provide preprocessor directives. For example: `-d DEBUG`, `-d SERVER`. |
+|    -z    | Compresses all the necessary files into a zip folder for release.              |
+
 # Configuration
+
+The plugin creates a configuration file `easykreedz.cfg` under `configs/plugins`
+that contains all options. The plugin provides two commands:
+`ekz_config_generate` and `ekz_config_reload`. Some options require restarting
+the server completely and others can be applied just by using the reload
+command; refer to the options' description.
+
+You can regenerate the config using `ekz_config_generate force` in console. This
+will regenerate the file with new options keeping your configured (changed)
+values the same.
 
 # Credits
 
