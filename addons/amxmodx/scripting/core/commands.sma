@@ -2,7 +2,6 @@
  * commands.sma
  */
 
-#define EKZ_CMD_PREFIX       '!'
 #define EKZ_CMD_NAME_LEN     32
 #define EKZ_CMD_DESC_LEN     128
 #define EKZ_CMD_ARGS_LEN     192
@@ -375,7 +374,11 @@ public OnCommandSay(id)
   read_args(message, charsmax(message));
   remove_quotes(message);
 
-  if (message[0] != EKZ_CMD_PREFIX)
+  // This language doesn't have a char type! This is stupid.
+  new prefix[2];
+  get_cvar_string("ekz_command_prefix", prefix, charsmax(prefix));
+
+  if (message[0] != prefix[0])
     return PLUGIN_CONTINUE;
 
   new pos = argparse(message, 1, command, charsmax(command));

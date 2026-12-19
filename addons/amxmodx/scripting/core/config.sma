@@ -4,11 +4,15 @@
  * Handles plugin configuration values.
  */
 
+#define CVAR_NAME_LEN    32
+#define CVAR_DEFAULT_LEN 16
+#define CVAR_DESC_LEN    128
+
 enum _:CvarData {
-  CVAR_NAME[32],
-  CVAR_DEFAULT[16],
+  CVAR_NAME[CVAR_NAME_LEN],
+  CVAR_DEFAULT[CVAR_DEFAULT_LEN],
   CVAR_FLAGS,
-  CVAR_DESC[64],
+  CVAR_DESC[CVAR_DESC_LEN],
   bool:CVAR_HAS_MIN,
   Float:CVAR_MIN,
   bool:CVAR_HAS_MAX,
@@ -25,6 +29,11 @@ new g_Cvars[][CvarData] = {
     "ekz_default_godmode", "1",
     FCVAR_SERVER | FCVAR_SPONLY,
     "Whether godmode is enabled by default."
+  },
+  {
+    "ekz_command_prefix", "/",
+    FCVAR_SERVER | FCVAR_SPONLY,
+    "Command prefix."
   }
 };
 
