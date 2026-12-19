@@ -66,7 +66,7 @@ stock SetHookSpeed(id, Float:speed)
     return;
 
   // Make sure to clamp to bounds.
-  g_fHookSpeed[id] = floatclamp(speed, 1.0, HOOK_MAX_SPEED);
+  g_fHookSpeed[id] = floatclamp(speed, 64.0, HOOK_MAX_SPEED);
 }
 
 stock StartHook(id)

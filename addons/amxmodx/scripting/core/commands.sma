@@ -2,37 +2,102 @@
  * commands.sma
  */
 
+#define EKZ_CMD_PREFIX       '!'
+#define EKZ_CMD_NAME_LEN     32
+#define EKZ_CMD_DESC_LEN     128
+#define EKZ_CMD_ARGS_LEN     192
+
+#define CMD_CONSOLE (1 << 0)
+#define CMD_CHAT    (1 << 1)
+#define CMD_BOTH    CMD_CONSOLE | CMD_CHAT
+
+enum _:CmdData
+{
+  CMD_NAME[EKZ_CMD_NAME_LEN],
+  CMD_CALLBACK[EKZ_CMD_NAME_LEN],
+  CMD_TYPE,
+  CMD_FLAGS,
+  CMD_DESC[EKZ_CMD_DESC_LEN]
+};
+
+new const g_Commands[][CmdData] =
+{
+  // Config
+  {
+    "ekz_config_reload", "cmd_ConfigReload", CMD_CONSOLE, ADMIN_CFG,
+    "Reloads the configuration stored on disk."
+  },
+  {
+    "ekz_config_generate", "cmd_ConfigGenerate", CMD_CONSOLE, ADMIN_CFG,
+    "Generates the configuration. Pass `force` to regenerate."
+  },
+
+  // Damage
+  {
+    "kill", "cmd_Kill", CMD_CHAT, 0,
+    "Respawns the player."
+  },
+  {
+    "god", "cmd_God", CMD_CHAT, 0,
+    "Toggles godmode."
+  },
+
+  // Hook
+  {
+    "hookcolor", "cmd_HookColor", CMD_CHAT, 0,
+    "Sets the color of the hook using RGB format."
+  },
+  {
+    "hookspeed", "cmd_HookSpeed", CMD_CHAT, 0,
+    "Sets the speed of the hook."
+  },
+  { "+hook", "cmd_HookPlus", CMD_CONSOLE, 0, "" },
+  { "-hook", "cmd_HookMinus", CMD_CONSOLE, 0, "" },
+
+  // Timer
+  {
+    "stop", "cmd_StopTimer", CMD_CHAT, 0,
+    "Stops the timer."
+  },
+
+  // Menus
+  {
+    "ekz", "cmd_ShowRootMenu", CMD_CHAT, 0,
+    "Shows the main menu."
+  },
+  {
+    "runner", "cmd_ShowRunnerMenu", CMD_CHAT, 0,
+    "Shows the runner menu."
+  },
+  {
+    "weapons", "cmd_ShowWeaponMenu", CMD_CHAT, 0,
+    "Shows the weapons menu."
+  },
+  {
+    "chooseteam", "cmd_ShowRootMenu", CMD_CONSOLE, 0,
+    "Shows the main menu."
+  }
+};
+
 // ========================================================================== //
 // Setup
 // ========================================================================== //
 
 stock RegisterCommands()
 {
-  // config
-  register_concmd("ekz_config_reload", "cmd_ConfigReload", ADMIN_CFG);
-  register_concmd("ekz_config_generate", "cmd_ConfigGenerate", ADMIN_CFG);
+  for (new i = 0; i < sizeof(g_Commands); i++) {
+    if (g_Commands[i][CMD_TYPE] & CMD_CONSOLE) {
+      register_concmd(
+        g_Commands[i][CMD_NAME],
+        "OnCommandConsole",
+        0,
+        g_Commands[i][CMD_DESC]
+      );
+    }
+  }
 
-  // damage.sma
-  register_clcmd("say /kill", "cmd_Kill");
-  register_clcmd("say /god", "cmd_God");
-
-  // hook.sma
-  register_concmd("ekz_hookcolor", "cmd_HookColor");
-  register_concmd("ekz_hookspeed", "cmd_HookSpeed");
-  register_clcmd("+hook", "cmd_HookPlus");
-  register_clcmd("-hook", "cmd_HookMinus");
-
-  // menus
-  register_clcmd("say /ekz", "cmd_ShowRootMenu");
-  register_clcmd("say /runner", "cmd_ShowRunnerMenu");
-  register_clcmd("chooseteam", "cmd_ShowRootMenu");
-  register_clcmd("buyammo1", "cmd_ShowRunnerMenu");
-
-  // timer
-  register_clcmd("say /stop", "cmd_StopTimer");
-
-  // weapons
-  register_clcmd("say /weapons", "cmd_ShowWeaponMenu");
+  register_clcmd("say", "OnCommandSay");
+  register_clcmd("say_team", "OnCommandSay");
 }
 
 // ========================================================================== //
@@ -41,25 +106,20 @@ stock RegisterCommands()
 
 /* ===== [ config.sma ] ===== */
 
-public cmd_ConfigReload(id, level, cid)
+public cmd_ConfigReload(id, const args[])
 {
-  if (!cmd_access(id, level, cid, 1))
-    return PLUGIN_HANDLED;
-
   ConfigReload();
 
   return PLUGIN_HANDLED;
 }
 
-public cmd_ConfigGenerate(id, level, cid)
+public cmd_ConfigGenerate(id, const args[])
 {
-  if (!cmd_access(id, level, cid, 1))
-    return PLUGIN_HANDLED;
-
   new arg[16];
-  read_argv(1, arg, charsmax(arg));
+  GetCommandArg(args, 0, arg, charsmax(arg));
 
   new bool:force = bool:equali(arg, "force");
+
   ConfigGenerate(force);
 
   return PLUGIN_HANDLED;
@@ -67,7 +127,7 @@ public cmd_ConfigGenerate(id, level, cid)
 
 /* ===== [ damage.sma ] ===== */
 
-public cmd_Kill(id)
+public cmd_Kill(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -77,7 +137,7 @@ public cmd_Kill(id)
   return PLUGIN_HANDLED;
 }
 
-public cmd_God(id)
+public cmd_God(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -89,41 +149,66 @@ public cmd_God(id)
 
 /* ===== [ hook.sma ] ===== */
 
-public cmd_HookColor(id)
+
+public cmd_HookColor(id, const args[])
 {
-  if (read_argc() != 4) {
-    ekz_send_console(id, "Usage: ekz_hookcolor <0-255> <0-255> <0-255>");
+  if (GetCommandArgc(args) != 3) {
+    ekz_send_chat(id, "Usage: ^4hookcolor ^5<0-255> <0-255> <0-255>^1");
     return PLUGIN_HANDLED;
   }
 
-  new arg[4];
-  new r, g, b;
+  new arg[16];
+  new color[3];
 
-  read_argv(1, arg, charsmax(arg));
-  r = str_to_num(arg);
-  read_argv(2, arg, charsmax(arg));
-  g = str_to_num(arg);
-  read_argv(3, arg, charsmax(arg));
-  b = str_to_num(arg);
+  for (new i = 0; i < 3; i++) {
+    if (!GetCommandArg(args, i, arg, charsmax(arg)) || !is_str_num(arg)) {
+      ekz_send_chat(id, "Invalid color value. Expected integers between 0 and 255.");
+      return PLUGIN_HANDLED;
+    }
 
-  SetHookColor(id, r, g, b);
+    color[i] = str_to_num(arg);
+
+    if (color[i] < 0 || color[i] > 255) {
+      ekz_send_chat(id, "Color values must be between 0 and 255.");
+      return PLUGIN_HANDLED;
+    }
+  }
+
+  SetHookColor(id, color[0], color[1], color[2]);
 
   return PLUGIN_HANDLED;
 }
 
-public cmd_HookSpeed(id)
+public cmd_HookSpeed(id, const args[])
 {
-  if (read_argc() != 2) {
-    ekz_send_console(id, "Usage: ekz_hookspeed <1-%.1f>", HOOK_MAX_SPEED);
+  if (GetCommandArgc(args) != 1) {
+    ekz_send_chat(id, "Usage: ^4hookspeed ^5<64.0-%.1f>", HOOK_MAX_SPEED);
     return PLUGIN_HANDLED;
   }
 
-  SetHookSpeed(id, read_argv_float(1));
+  new arg[16];
+  new end_pos;
+
+  GetCommandArg(args, 0, arg, charsmax(arg));
+
+  new Float:speed = strtof(arg, end_pos);
+
+  if (!end_pos || end_pos != strlen(arg)) {
+    ekz_send_chat(id, "Invalid speed. Expected a numeric value.");
+    return PLUGIN_HANDLED;
+  }
+
+  if (!(speed >= 64.0 && speed <= HOOK_MAX_SPEED)) {
+    ekz_send_chat(id, "Speed must be between 64.0 and %.1f.", HOOK_MAX_SPEED);
+    return PLUGIN_HANDLED;
+  }
+
+  SetHookSpeed(id, speed);
 
   return PLUGIN_HANDLED;
 }
 
-public cmd_HookPlus(id)
+public cmd_HookPlus(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -133,7 +218,7 @@ public cmd_HookPlus(id)
   return PLUGIN_HANDLED;
 }
 
-public cmd_HookMinus(id)
+public cmd_HookMinus(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -145,7 +230,7 @@ public cmd_HookMinus(id)
 
 /* ===== [ menus.sma ] ===== */
 
-public cmd_ShowRootMenu(id)
+public cmd_ShowRootMenu(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -155,7 +240,7 @@ public cmd_ShowRootMenu(id)
   return PLUGIN_HANDLED;
 }
 
-public cmd_ShowRunnerMenu(id)
+public cmd_ShowRunnerMenu(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -168,7 +253,7 @@ public cmd_ShowRunnerMenu(id)
 
 /* ===== [ timer.sma ] ===== */
 
-public cmd_StopTimer(id)
+public cmd_StopTimer(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -180,7 +265,7 @@ public cmd_StopTimer(id)
 
 /* ===== [ weapons.sma ] ===== */
 
-public cmd_ShowWeaponMenu(id)
+public cmd_ShowWeaponMenu(id, const args[])
 {
   if (!is_user_alive(id))
     return PLUGIN_HANDLED;
@@ -189,4 +274,123 @@ public cmd_ShowWeaponMenu(id)
   MenuOpen(id, MENU_ID_WEAPONS);
 
   return PLUGIN_HANDLED;
+}
+
+// ========================================================================== //
+// Functions
+// ========================================================================== //
+
+stock FindCommand(const name[], type)
+{
+  for (new i = 0; i < sizeof(g_Commands); i++) {
+    if (equali(g_Commands[i][CMD_NAME], name) &&
+      (g_Commands[i][CMD_TYPE] & type))
+      return i;
+  }
+
+  return -1;
+}
+
+stock ExecuteCommand(id, index, const args[])
+{
+  if (id && g_Commands[index][CMD_FLAGS] &&
+    !access(id, g_Commands[index][CMD_FLAGS])) {
+    ekz_send_chat(id, "You don't have access to this command.");
+    return PLUGIN_HANDLED;
+  }
+
+  new func_id = get_func_id(g_Commands[index][CMD_CALLBACK]);
+
+  if (func_id == -1) {
+    log_amx("Command callback not found: %s", g_Commands[index][CMD_CALLBACK]);
+    return PLUGIN_HANDLED;
+  }
+
+  if (callfunc_begin_i(func_id) != 1) {
+    log_amx("Failed to execute command callback: %s", g_Commands[index][CMD_CALLBACK]);
+    return PLUGIN_HANDLED;
+  }
+
+  callfunc_push_int(id);
+  callfunc_push_str(args);
+
+  return callfunc_end();
+}
+
+stock GetCommandArgc(const args[])
+{
+  new count;
+  new pos;
+  new arg[EKZ_CMD_ARGS_LEN];
+
+  while ((pos = argparse(args, pos, arg, charsmax(arg))) != -1)
+    count++;
+
+  return count;
+}
+
+stock GetCommandArg(const args[], index, output[], length)
+{
+  new pos;
+  new arg[EKZ_CMD_ARGS_LEN];
+
+  for (new i = 0; i <= index; i++) {
+    pos = argparse(args, pos, arg, charsmax(arg));
+
+    if (pos == -1)
+      return 0;
+  }
+
+  copy(output, length, arg);
+
+  return 1;
+}
+
+// ========================================================================== //
+// Handlers
+// ========================================================================== //
+
+public OnCommandConsole(id)
+{
+  new command[EKZ_CMD_NAME_LEN];
+  new args[EKZ_CMD_ARGS_LEN];
+
+  read_argv(0, command, charsmax(command));
+  read_args(args, charsmax(args));
+
+  new index = FindCommand(command, CMD_CONSOLE);
+
+  if (index == -1)
+    return PLUGIN_CONTINUE;
+
+  return ExecuteCommand(id, index, args);
+}
+
+public OnCommandSay(id)
+{
+  new message[EKZ_CMD_ARGS_LEN];
+  new command[EKZ_CMD_NAME_LEN];
+  new args[EKZ_CMD_ARGS_LEN];
+
+  read_args(message, charsmax(message));
+  remove_quotes(message);
+
+  if (message[0] != EKZ_CMD_PREFIX)
+    return PLUGIN_CONTINUE;
+
+  new pos = argparse(message, 1, command, charsmax(command));
+
+  if (pos == -1)
+    return PLUGIN_HANDLED;
+
+  new index = FindCommand(command, CMD_CHAT);
+
+  if (index == -1) {
+    ekz_send_chat(id, "Unknown Command: ^5%s^1", command);
+    return PLUGIN_HANDLED;
+  }
+
+  copy(args, charsmax(args), message[pos]);
+
+  return ExecuteCommand(id, index, args);
 }
