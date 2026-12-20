@@ -26,8 +26,10 @@ if SYSTEM == "windows":
 elif SYSTEM == "linux":
   STEAM_DIR = Path.home() / ".local/share/Steam"
   COMPILER = ROOT / "compiler/amxxpc"
+else:
+  sys.exit(f"Unsupported or unknown operating system: {SYSTEM}")
 
-GAME_DIR = STEAM_DIR / "steamapps/common/Half-Life/cstrike"
+GAME_DIR = STEAM_DIR / Path("steamapps/common/Half-Life/cstrike")
 
 FILES_TO_ZIP = [
   "addons/amxmodx/configs/plugins-easykreedz.ini",
@@ -73,7 +75,8 @@ result = subprocess.run(
   ],
   cwd=ROOT / "addons/amxmodx/scripting",
   capture_output=True,
-  text=True
+  text=True,
+  check=False
 )
 output = result.stdout + result.stderr
 
