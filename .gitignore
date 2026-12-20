@@ -4,6 +4,9 @@ build/
 # Plugin binaries
 plugins/
 
+# Release zips
+releases/
+
 # Helix ignore files for file-picker
 .ignore
 .zed/
