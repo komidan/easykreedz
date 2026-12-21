@@ -37,6 +37,11 @@
 #include "core/timer.sma"
 #include "core/weapons.sma"
 
+// Only compiled for LAN environment. Servers do not record demos at the moment.
+#if !defined SERVER
+  #include "core/demo.sma"
+#endif
+
 #pragma semicolon 1
 
 #define PLUGIN_NAME    "EasyKreedz"

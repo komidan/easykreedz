@@ -55,6 +55,10 @@ stock StartTimer(id)
 
   ekz_send_chat(id, "Timer Started");
 
+#if !defined SERVER
+  StartDemo(id);
+#endif
+
   ResetRunner(id);
 
   MenuShow(id, MENU_ID_RUNNER);
@@ -64,6 +68,10 @@ stock StopTimer(id)
 {
   if (g_eTimerState[id] == TIMER_STATE_INACTIVE)
     return;
+
+#if !defined SERVER
+  StopDemo(id);
+#endif
 
   g_eTimerState[id] = TIMER_STATE_INACTIVE;
   ekz_send_chat(id, "Timer Stopped");
@@ -87,6 +95,10 @@ stock EndTimer(id)
   get_user_name(id, name, charsmax(name));
   get_mapname(map, charsmax(map));
   new Float:time = GetTimerElapsed(id);
+
+#if !defined SERVER
+  StopDemo(id);
+#endif
 
   ekz_format_gametime(time, time_formatted, charsmax(time_formatted));
 
