@@ -8,7 +8,8 @@
 #define CVAR_DEFAULT_LEN 16
 #define CVAR_DESC_LEN    128
 
-enum _:CvarData {
+enum _:CvarData
+{
   CVAR_NAME[CVAR_NAME_LEN],
   CVAR_DEFAULT[CVAR_DEFAULT_LEN],
   CVAR_FLAGS,
@@ -19,7 +20,8 @@ enum _:CvarData {
   Float:CVAR_MAX
 };
 
-new g_Cvars[][CvarData] = {
+new g_Cvars[][CvarData] =
+{
   {
     "ekz_allowed_godmode", "1",
     FCVAR_SERVER | FCVAR_SPONLY,
