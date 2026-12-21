@@ -4,6 +4,7 @@
 
 new g_MenuStack[MAXPLAYERS][MENU_STACK_SIZE];
 new g_MenuStackTop[MAXPLAYERS];
+new bool:g_bMenuReplacing[MAXPLAYERS];
 
 // ========================================================================== //
 // Setup
@@ -12,6 +13,7 @@ new g_MenuStackTop[MAXPLAYERS];
 stock ClientDisconnected_Menu(id)
 {
   MenuStackClear(id);
+  g_bMenuReplacing[id] = false;
 }
 
 // ========================================================================== //
@@ -30,7 +32,7 @@ stock ShowMainMenu(id)
   menu_additem(menu, "Runner");
   menu_additem(menu, "Weapons");
 
-  menu_display(id, menu);
+  MenuDisplay(id, menu);
 }
 
 stock ShowRunnerMenu(id)
@@ -41,6 +43,8 @@ stock ShowRunnerMenu(id)
   new menu = menu_create(name, "handler_RunnerMenu");
 
   SetMenuExitString(id, menu);
+  menu_setprop(menu, MPROP_PERPAGE, 0);
+  menu_setprop(menu, MPROP_EXIT, MEXIT_FORCE);
 
   new cptext[32];
   formatex(cptext, charsmax(cptext), "Checkpoint \d#%d\w",
@@ -61,7 +65,10 @@ stock ShowRunnerMenu(id)
   menu_additem(menu, "Previous");
   menu_additem(menu, "Next");
 
-  menu_display(id, menu);
+  for (new i = menu_items(menu); i < 9; i++)
+      menu_addblank2(menu);
+
+  MenuDisplay(id, menu);
 }
 
 stock ShowWeaponMenu(id)
@@ -77,7 +84,26 @@ stock ShowWeaponMenu(id)
     menu_additem(menu, g_Weapons[i][0]);
   }
 
-  menu_display(id, menu);
+  MenuDisplay(id, menu);
+}
+
+stock ShowConfirmationMenu(id, const message[], const cb_yes[], const cb_no[])
+{
+  new name[128];
+  FormatMenuName(message, name, charsmax(name));
+
+  new menu = menu_create(name, "handler_ConfirmationMenu");
+
+  SetMenuExitString(id, menu);
+
+  menu_additem(menu, "Yes", cb_yes);
+  menu_additem(menu, "No", cb_no);
+
+  menu_addblank(menu);
+
+  g_bMenuReplacing[id] = true;
+  MenuDisplay(id, menu);
+  g_bMenuReplacing[id] = false;
 }
 
 /* ===== [ Menu Stack ] ===== */
@@ -162,8 +188,7 @@ stock SetMenuExitString(id, menu)
 public handler_MainMenu(id, menu, item)
 {
   if (item == MENU_EXIT) {
-    menu_destroy(menu);
-    MenuBack(id);
+    MenuExit(id, menu);
     return PLUGIN_HANDLED;
   }
 
@@ -181,8 +206,7 @@ public handler_MainMenu(id, menu, item)
 public handler_RunnerMenu(id, menu, item)
 {
   if (item == MENU_EXIT) {
-    menu_destroy(menu);
-    MenuBack(id);
+    MenuExit(id, menu);
     return PLUGIN_HANDLED;
   }
 
@@ -219,14 +243,42 @@ public handler_RunnerMenu(id, menu, item)
 public handler_WeaponMenu(id, menu, item)
 {
   if (item == MENU_EXIT) {
-    menu_destroy(menu);
-    MenuBack(id);
+    MenuExit(id, menu);
     return PLUGIN_HANDLED;
   }
 
   GiveWeapon(id, g_Weapons[item][0], true);
 
   menu_destroy(menu);
+  return PLUGIN_HANDLED;
+}
+
+public handler_ConfirmationMenu(id, menu, item)
+{
+  new callback[32];
+  new MenuID:prev = MenuStackPeek(id);
+  log_amx("PREVIOUS MENU: %d", prev);
+
+  if (item == MENU_EXIT)
+    menu_item_getinfo(menu, 1, _, callback, charsmax(callback));
+  else
+    menu_item_getinfo(menu, item, _, callback, charsmax(callback));
+
+  menu_destroy(menu);
+
+  new func = get_func_id(callback);
+
+  if (func != -1) {
+    callfunc_begin_i(func);
+    callfunc_push_int(id);
+    callfunc_end();
+  }
+
+  if (prev != MENU_ID_NONE) {
+    MenuShow(id, prev);
+    log_amx("Called MenuShow(%d, %d)", id, prev);
+  }
+
   return PLUGIN_HANDLED;
 }
 
@@ -237,4 +289,19 @@ public handler_WeaponMenu(id, menu, item)
 stock FormatMenuName(const name[], output[], len)
 {
   formatex(output, len, "%s %s", EKZ_MENU_TAG, name);
+}
+
+stock MenuExit(id, menu)
+{
+  menu_destroy(menu);
+
+  if (!g_bMenuReplacing[id])
+    MenuBack(id);
+}
+
+stock MenuDisplay(id, menu)
+{
+  g_bMenuReplacing[id] = true;
+  menu_display(id, menu);
+  g_bMenuReplacing[id] = false;
 }
